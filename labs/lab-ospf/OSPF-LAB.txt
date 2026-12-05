@@ -60,9 +60,9 @@ interface Ethernet0/2
  ip ospf 1 area 0
 interface Ethernet0/1
  ip ospf 1 area 10
-interface Ethernet0/3
- ip ospf 1 area 10
 interface Ethernet0/0
+ ip ospf 1 area 10
+interface Ethernet0/3
  ip ospf 1 area 102
 end
 wr
@@ -77,7 +77,7 @@ router ospf 1
 
 interface Loopback0
  ip ospf 1 area 102
-interface Ethernet0/2
+interface Ethernet0/0
  ip ospf 1 area 102
 end
 wr
