@@ -1,0 +1,174 @@
+! ==========================================
+! R23 (Зона 2222)
+! ==========================================
+ipv6 unicast-routing
+
+router isis TRIADA
+ net 49.2222.0000.0000.0023.00
+ metric-style wide
+ address-family ipv6 unicast
+  multi-topology
+ exit-address-family
+ passive-interface Loopback0
+
+interface Loopback0
+ ip address 10.255.255.23 255.255.255.255
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:255::23/128
+ ipv6 router isis TRIADA
+
+interface Ethernet0/0
+ description Link_to_R22_Kitorn
+ ip address 10.0.2.2 255.255.255.252
+ ipv6 address 2001:DB8:2::2/64
+
+interface Ethernet0/1
+ description Link_to_R25
+ ip address 10.0.10.5 255.255.255.252
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:10:4::5/64
+ ipv6 router isis TRIADA
+ isis network point-to-point
+
+interface Ethernet0/2
+ description Link_to_R24
+ ip address 10.0.10.1 255.255.255.252
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:10:0::1/64
+ ipv6 router isis TRIADA
+ isis network point-to-point
+
+! ==========================================
+! R24 (Зона 0024)
+! ==========================================
+ipv6 unicast-routing
+
+router isis TRIADA
+ net 49.0024.0000.0000.0024.00
+ metric-style wide
+ address-family ipv6 unicast
+  multi-topology
+ exit-address-family
+ passive-interface Loopback0
+
+interface Loopback0
+ ip address 10.255.255.24 255.255.255.255
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:255::24/128
+ ipv6 router isis TRIADA
+
+interface Ethernet0/0
+ description Link_to_R21_Lamas
+ ip address 10.0.2.6 255.255.255.252
+ ipv6 address 2001:DB8:2:4::6/64
+
+interface Ethernet0/1
+ description Link_to_R26
+ ip address 10.0.10.9 255.255.255.252
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:10:8::9/64
+ ipv6 router isis TRIADA
+ isis network point-to-point
+
+interface Ethernet0/2
+ description Link_to_R23
+ ip address 10.0.10.2 255.255.255.252
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:10:0::2/64
+ ipv6 router isis TRIADA
+ isis network point-to-point
+
+interface Ethernet0/3
+ description Link_to_R18_SPB
+ ip address 10.0.4.2 255.255.255.252
+ ipv6 address 2001:DB8:4::2/64
+
+! ==========================================
+! R25 (Зона 2222)
+! ==========================================
+ipv6 unicast-routing
+
+router isis TRIADA
+ net 49.2222.0000.0000.0025.00
+ metric-style wide
+ address-family ipv6 unicast
+  multi-topology
+ exit-address-family
+ passive-interface Loopback0
+
+interface Loopback0
+ ip address 10.255.255.25 255.255.255.255
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:255::25/128
+ ipv6 router isis TRIADA
+
+interface Ethernet0/0
+ description Link_to_R23
+ ip address 10.0.10.6 255.255.255.252
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:10:4::6/64
+ ipv6 router isis TRIADA
+ isis network point-to-point
+
+interface Ethernet0/1
+ description Link_to_R27_Labitnangi
+ ip address 10.0.3.1 255.255.255.252
+ ipv6 address 2001:DB8:3::1/64
+
+interface Ethernet0/2
+ description Link_to_R26
+ ip address 10.0.10.13 255.255.255.252
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:10:12::13/64
+ ipv6 router isis TRIADA
+ isis network point-to-point
+
+interface Ethernet0/3
+ description Link_to_R28_Chokurdakh
+ ip address 10.0.5.1 255.255.255.252
+ ipv6 address 2001:DB8:5::1/64
+
+! ==========================================
+! R26 (Зона 0026)
+! ==========================================
+ipv6 unicast-routing
+
+router isis TRIADA
+ net 49.0026.0000.0000.0026.00
+ metric-style wide
+ address-family ipv6 unicast
+  multi-topology
+ exit-address-family
+ passive-interface Loopback0
+
+interface Loopback0
+ ip address 10.255.255.26 255.255.255.255
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:255::26/128
+ ipv6 router isis TRIADA
+
+interface Ethernet0/0
+ description Link_to_R24
+ ip address 10.0.10.10 255.255.255.252
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:10:8::10/64
+ ipv6 router isis TRIADA
+ isis network point-to-point
+
+interface Ethernet0/1
+ description Link_to_R28_Chokurdakh
+ ip address 10.0.5.5 255.255.255.252
+ ipv6 address 2001:DB8:5:4::5/64
+
+interface Ethernet0/2
+ description Link_to_R25
+ ip address 10.0.10.14 255.255.255.252
+ ip router isis TRIADA
+ ipv6 address 2001:DB8:10:12::14/64
+ ipv6 router isis TRIADA
+ isis network point-to-point
+
+interface Ethernet0/3
+ description Link_to_R18_SPB
+ ip address 10.0.4.6 255.255.255.252
+ ipv6 address 2001:DB8:4:4::6/64
