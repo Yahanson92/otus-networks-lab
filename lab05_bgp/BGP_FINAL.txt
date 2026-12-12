@@ -1,0 +1,95 @@
+! ==========================================
+! R14 (Москва, AS 1001)
+! ==========================================
+conf t
+router bgp 1001
+ bgp log-neighbor-changes
+ neighbor 10.0.0.6 remote-as 101
+ !
+ address-family ipv4 unicast
+  network 10.255.255.14 mask 255.255.255.255
+  network 10.0.0.4 mask 255.255.255.252
+  neighbor 10.0.0.6 activate
+ exit-address-family
+
+! ==========================================
+! R15 (Москва, AS 1001)
+! ==========================================
+conf t
+router bgp 1001
+ bgp log-neighbor-changes
+ neighbor 10.0.1.10 remote-as 301
+ !
+ address-family ipv4 unicast
+  network 10.255.255.15 mask 255.255.255.255
+  network 10.0.1.8 mask 255.255.255.252
+  neighbor 10.0.1.10 activate
+ exit-address-family
+
+! ==========================================
+! R22 (Киторн, AS 101)
+! ==========================================
+conf t
+router bgp 101
+ bgp log-neighbor-changes
+ neighbor 10.0.0.5 remote-as 1001
+ neighbor 10.0.1.1 remote-as 301
+ !
+ address-family ipv4 unicast
+  network 10.255.255.22 mask 255.255.255.255
+  network 10.0.0.4 mask 255.255.255.252
+  network 10.0.1.0 mask 255.255.255.252
+  neighbor 10.0.0.5 activate
+  neighbor 10.0.1.1 activate
+ exit-address-family
+
+! ==========================================
+! R21 (Ламас, AS 301)
+! ==========================================
+conf t
+router bgp 301
+ bgp log-neighbor-changes
+ neighbor 10.0.1.9 remote-as 1001
+ neighbor 10.0.1.2 remote-as 101
+ neighbor 10.0.2.6 remote-as 520
+ !
+ address-family ipv4 unicast
+  network 10.255.255.21 mask 255.255.255.255
+  network 10.0.1.8 mask 255.255.255.252
+  network 10.0.1.0 mask 255.255.255.252
+  network 10.0.2.4 mask 255.255.255.252
+  neighbor 10.0.1.9 activate
+  neighbor 10.0.1.2 activate
+  neighbor 10.0.2.6 activate
+ exit-address-family
+
+! ==========================================
+! R24 (Триада, AS 520)
+! ==========================================
+conf t
+router bgp 520
+ bgp log-neighbor-changes
+ neighbor 10.0.2.5 remote-as 301
+ neighbor 10.0.4.1 remote-as 2042
+ !
+ address-family ipv4 unicast
+  network 10.255.255.24 mask 255.255.255.255
+  network 10.0.2.4 mask 255.255.255.252
+  network 10.0.4.0 mask 255.255.255.252
+  neighbor 10.0.2.5 activate
+  neighbor 10.0.4.1 activate
+ exit-address-family
+
+! ==========================================
+! R18 (СПб, AS 2042)
+! ==========================================
+conf t
+router bgp 2042
+ bgp log-neighbor-changes
+ neighbor 10.0.4.2 remote-as 520
+ !
+ address-family ipv4 unicast
+  network 10.255.255.18 mask 255.255.255.255
+  redistribute eigrp 2042
+  neighbor 10.0.4.2 activate
+ exit-address-family
