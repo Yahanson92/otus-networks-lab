@@ -1,0 +1,145 @@
+! ==========================================
+! R16
+! ==========================================
+conf t
+ipv6 unicast-routing
+router eigrp SPB
+ !
+ address-family ipv4 unicast autonomous-system 2042
+  network 10.0.4.12 0.0.0.3
+  network 10.0.4.16 0.0.0.3
+  network 192.168.21.0 0.0.0.255
+  network 10.255.255.16 0.0.0.0
+  af-interface Ethernet0/0.21
+   passive-interface
+  exit-af-interface
+  af-interface Ethernet0/1
+   summary-address 192.168.21.0 255.255.255.0
+  exit-af-interface
+  af-interface Ethernet0/3
+   summary-address 0.0.0.0 0.0.0.0
+  exit-af-interface
+ exit-address-family
+ !
+ address-family ipv6 unicast autonomous-system 2042
+  eigrp router-id 10.255.255.16
+  af-interface Ethernet0/0.21
+   no shutdown
+   passive-interface
+  exit-af-interface
+  af-interface Ethernet0/1
+   no shutdown
+   summary-address 2001:DB8:21::/64
+  exit-af-interface
+  af-interface Ethernet0/3
+   no shutdown
+   summary-address ::/0
+  exit-af-interface
+  af-interface Loopback0
+   no shutdown
+  exit-af-interface
+ exit-address-family
+
+! ==========================================
+! R17
+! ==========================================
+conf t
+ipv6 unicast-routing
+router eigrp SPB
+ !
+ address-family ipv4 unicast autonomous-system 2042
+  network 10.0.4.8 0.0.0.3
+  network 192.168.20.0 0.0.0.255
+  network 10.255.255.17 0.0.0.0
+  af-interface Ethernet0/0.20
+   passive-interface
+  exit-af-interface
+  af-interface Ethernet0/1
+   summary-address 192.168.20.0 255.255.255.0
+  exit-af-interface
+ exit-address-family
+ !
+ address-family ipv6 unicast autonomous-system 2042
+  eigrp router-id 10.255.255.17
+  af-interface Ethernet0/0.20
+   no shutdown
+   passive-interface
+  exit-af-interface
+  af-interface Ethernet0/1
+   no shutdown
+   summary-address 2001:DB8:20::/64
+  exit-af-interface
+  af-interface Loopback0
+   no shutdown
+  exit-af-interface
+ exit-address-family
+
+! ==========================================
+! R18 (L3 Switch)
+! ==========================================
+conf t
+ip routing
+ipv6 unicast-routing
+ip route 0.0.0.0 0.0.0.0 Null0
+ipv6 route ::/0 Null0
+
+interface Ethernet0/0
+ no switchport
+ ip address 10.0.4.13 255.255.255.252
+ ipv6 address 2001:DB8:4:12::1/64
+ no shutdown
+
+interface Ethernet0/1
+ no switchport
+ ip address 10.0.4.9 255.255.255.252
+ ipv6 address 2001:DB8:4:8::1/64
+ no shutdown
+
+router eigrp SPB
+ !
+ address-family ipv4 unicast autonomous-system 2042
+  network 10.0.4.8 0.0.0.3
+  network 10.0.4.12 0.0.0.3
+  network 10.255.255.18 0.0.0.0
+  topology base
+   redistribute static
+  exit-af-topology
+ exit-address-family
+ !
+ address-family ipv6 unicast autonomous-system 2042
+  eigrp router-id 10.255.255.18
+  topology base
+   redistribute static metric 10000 100 255 1 1500
+  exit-af-topology
+  af-interface Ethernet0/0
+   no shutdown
+  exit-af-interface
+  af-interface Ethernet0/1
+   no shutdown
+  exit-af-interface
+  af-interface Loopback0
+   no shutdown
+  exit-af-interface
+ exit-address-family
+
+! ==========================================
+! R32
+! ==========================================
+conf t
+ipv6 unicast-routing
+router eigrp SPB
+ !
+ address-family ipv4 unicast autonomous-system 2042
+  network 10.0.4.16 0.0.0.3
+  network 10.255.255.32 0.0.0.0
+ exit-address-family
+ !
+ address-family ipv6 unicast autonomous-system 2042
+  eigrp router-id 10.255.255.32
+  af-interface Ethernet0/0
+   no shutdown
+  exit-af-interface
+  af-interface Loopback0
+   no shutdown
+  exit-af-interface
+ exit-address-family
