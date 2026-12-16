@@ -1,0 +1,188 @@
+! ==========================================
+! R14 (Москва, AS 1001)
+! ==========================================
+conf t
+router bgp 1001
+ bgp log-neighbor-changes
+ neighbor 10.0.0.6 remote-as 101
+ neighbor 10.255.255.15 remote-as 1001
+ neighbor 10.255.255.15 update-source Loopback0
+ neighbor 10.255.255.15 next-hop-self
+ !
+ address-family ipv4 unicast
+  network 10.255.255.14 mask 255.255.255.255
+  network 10.0.0.4 mask 255.255.255.252
+  redistribute ospf 1
+  neighbor 10.0.0.6 activate
+  neighbor 10.0.0.6 route-map PREPEND_KITORN out
+  neighbor 10.255.255.15 activate
+ exit-address-family
+
+route-map PREPEND_KITORN permit 10
+ set as-path prepend 1001 1001 1001
+
+! ==========================================
+! R15 (Москва, AS 1001)
+! ==========================================
+conf t
+router bgp 1001
+ bgp log-neighbor-changes
+ neighbor 10.0.1.10 remote-as 301
+ neighbor 10.255.255.14 remote-as 1001
+ neighbor 10.255.255.14 update-source Loopback0
+ neighbor 10.255.255.14 next-hop-self
+ !
+ address-family ipv4 unicast
+  network 10.255.255.15 mask 255.255.255.255
+  network 10.0.1.8 mask 255.255.255.252
+  redistribute ospf 1
+  neighbor 10.0.1.10 activate
+  neighbor 10.0.1.10 route-map LP_LAMAS in
+  neighbor 10.255.255.14 activate
+ exit-address-family
+
+route-map LP_LAMAS permit 100
+ set local-preference 200
+
+! OSPF: убрать внешний стык с Ламасом из Area 0
+router ospf 1
+ no network 10.0.1.8 0.0.0.3 area 0
+
+! ==========================================
+! R22 (Киторн, AS 101)
+! ==========================================
+conf t
+router bgp 101
+ bgp log-neighbor-changes
+ neighbor 10.0.0.5 remote-as 1001
+ neighbor 10.0.1.1 remote-as 301
+ !
+ address-family ipv4 unicast
+  network 10.255.255.22 mask 255.255.255.255
+  network 10.0.0.4 mask 255.255.255.252
+  network 10.0.1.0 mask 255.255.255.252
+  neighbor 10.0.0.5 activate
+  neighbor 10.0.1.1 activate
+ exit-address-family
+
+! ==========================================
+! R21 (Ламас, AS 301)
+! ==========================================
+conf t
+router bgp 301
+ bgp log-neighbor-changes
+ neighbor 10.0.1.9 remote-as 1001
+ neighbor 10.0.1.2 remote-as 101
+ neighbor 10.0.2.6 remote-as 520
+ !
+ address-family ipv4 unicast
+  network 10.255.255.21 mask 255.255.255.255
+  network 10.0.1.8 mask 255.255.255.252
+  network 10.0.1.0 mask 255.255.255.252
+  network 10.0.2.4 mask 255.255.255.252
+  neighbor 10.0.1.9 activate
+  neighbor 10.0.1.2 activate
+  neighbor 10.0.2.6 activate
+ exit-address-family
+
+! ==========================================
+! R24 (Триада, AS 520) — Route Reflector
+! ==========================================
+conf t
+router bgp 520
+ bgp log-neighbor-changes
+ neighbor 10.0.2.5 remote-as 301
+ neighbor 10.0.4.1 remote-as 2042
+ neighbor 10.255.255.23 remote-as 520
+ neighbor 10.255.255.23 update-source Loopback0
+ neighbor 10.255.255.23 route-reflector-client
+ neighbor 10.255.255.23 next-hop-self
+ neighbor 10.255.255.25 remote-as 520
+ neighbor 10.255.255.25 update-source Loopback0
+ neighbor 10.255.255.25 route-reflector-client
+ neighbor 10.255.255.25 next-hop-self
+ neighbor 10.255.255.26 remote-as 520
+ neighbor 10.255.255.26 update-source Loopback0
+ neighbor 10.255.255.26 route-reflector-client
+ neighbor 10.255.255.26 next-hop-self
+ !
+ address-family ipv4 unicast
+  network 10.255.255.24 mask 255.255.255.255
+  network 10.0.2.4 mask 255.255.255.252
+  network 10.0.4.0 mask 255.255.255.252
+  neighbor 10.0.2.5 activate
+  neighbor 10.0.4.1 activate
+  neighbor 10.255.255.23 activate
+  neighbor 10.255.255.25 activate
+  neighbor 10.255.255.26 activate
+ exit-address-family
+
+! ==========================================
+! R23 (Триада, AS 520) — клиент RR
+! ==========================================
+conf t
+router bgp 520
+ bgp log-neighbor-changes
+ neighbor 10.255.255.24 remote-as 520
+ neighbor 10.255.255.24 update-source Loopback0
+ neighbor 10.255.255.24 next-hop-self
+ !
+ address-family ipv4 unicast
+  network 10.255.255.23 mask 255.255.255.255
+  network 10.0.10.0 mask 255.255.255.252
+  neighbor 10.255.255.24 activate
+ exit-address-family
+
+! ==========================================
+! R25 (Триада, AS 520) — клиент RR
+! ==========================================
+conf t
+router bgp 520
+ bgp log-neighbor-changes
+ neighbor 10.255.255.24 remote-as 520
+ neighbor 10.255.255.24 update-source Loopback0
+ neighbor 10.255.255.24 next-hop-self
+ !
+ address-family ipv4 unicast
+  network 10.255.255.25 mask 255.255.255.255
+  network 10.0.10.4 mask 255.255.255.252
+  neighbor 10.255.255.24 activate
+ exit-address-family
+
+! ==========================================
+! R26 (Триада, AS 520) — клиент RR, пограничник СПб
+! ==========================================
+conf t
+router bgp 520
+ bgp log-neighbor-changes
+ neighbor 10.0.4.5 remote-as 2042
+ neighbor 10.255.255.24 remote-as 520
+ neighbor 10.255.255.24 update-source Loopback0
+ neighbor 10.255.255.24 next-hop-self
+ !
+ address-family ipv4 unicast
+  network 10.255.255.26 mask 255.255.255.255
+  network 10.0.4.4 mask 255.255.255.252
+  network 10.0.10.8 mask 255.255.255.252
+  neighbor 10.0.4.5 activate
+  neighbor 10.255.255.24 activate
+ exit-address-family
+
+! ==========================================
+! R18 (СПб, AS 2042)
+! ==========================================
+conf t
+router bgp 2042
+ bgp log-neighbor-changes
+ neighbor 10.0.4.2 remote-as 520
+ neighbor 10.0.4.6 remote-as 520
+ !
+ address-family ipv4 unicast
+  network 10.255.255.18 mask 255.255.255.255
+  network 10.0.4.0 mask 255.255.255.252
+  network 10.0.4.4 mask 255.255.255.252
+  redistribute eigrp 2042
+  neighbor 10.0.4.2 activate
+  neighbor 10.0.4.6 activate
+  maximum-paths 2
+ exit-address-family
